@@ -1,0 +1,115 @@
+# SieveIR
+
+A cheap-AI API layer that offloads search, contradiction detection, and error pruning from frontier models.
+
+The cheap model never writes prose. It emits **SieveIR**, a zero-prose semi-language built to maximize signal per token: interned sources, typed facts, explicit contradictions, pruned errors, uncertainty bounds, edges, and knowledge gaps.
+
+MIT licensed. The interactive demo boots with no API keys.
+
+## Thesis
+
+Frontier context is expensive. Raw RAG dumps spend it on titles, URLs, and repeated sentences. Prose summaries spend it on function words and still leave contradictions unmarked.
+
+SieveIR is the narrow channel between those two models:
+
+1. Retrieve noisy multi-source context.
+2. Compile it to SieveIR. Zero English sentences.
+3. Let the frontier model synthesize from the IR alone.
+
+## Architecture
+
+```
+  query + sources
+        |
+        v
+ +--------------+     zero-prose IR      +------------------+
+ | cheap layer  | --------------------> | frontier model   |
+ | extract      |   $1 $2 ! ^ - ? > /   | decode + answer  |
+ | contradict   |                       +------------------+
+ | prune        |
+ +--------------+
+        ^
+        |
+  validator rejects prose leakage
+```
+
+- `src/protocol/` - parser, validator, compiler, self-check, repair loop, metrics
+- `src/scenarios/` - four zero-key fixtures
+- `src/app/` - interactive demo and `/api/sieve`
+- `SPEC.md` - grammar and information-theoretic rationale
+- `.github/workflows/ci.yml` - install, CJK scan, tests, and production build
+
+## Semi-language, short form
+
+```
+H v=1 q=acme.q3.rev nsrc=6 nrec=18 asof=2026-10-31
+$1 k=acme.10q t=filing d=2026-10-28 host=www.sec.gov
+! $1 attr=rev val=4.21e9 c=0.99 u=usd
+^ attr=rev a=$1:4.21e9 b=$5:5e9 d=-7.9e8 pref=$1 why=filing_gt_social c=0.99
+- $4 attr=rev val=3.8e9 why=stale age=655d
+> $2 supports $1
+/ attr=guide_q4 src=none
+```
+
+Hover any line in the demo to decode it. The wire format stays machine-facing.
+
+## Benchmarks
+
+Numbers below come from `npm test` fixtures, counted with cl100k (`gpt-tokenizer`). Utility on the Pareto panel mixes gold-fact retention with explicit contradiction recall. Raw dumps and prose summaries can contain both numbers without marking the conflict.
+
+| Scenario | Raw tok | Prose tok | SieveIR tok | vs raw | vs prose | Facts | Contra recall | Pruned | Prose tok on wire |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Earnings conflict | 804 | 676 | 645 | 1.25× | 1.05× | 1.00 | 1.00 | 9 | 0 |
+| SDK debug | 729 | 601 | 449 | 1.62× | 1.34× | 1.00 | 1.00 | 5 | 0 |
+| Noisy RAG | 700 | 572 | 426 | 1.64× | 1.34× | 1.00 | 1.00 | 5 | 0 |
+| Climate figures | 703 | 575 | 430 | 1.63× | 1.34× | 1.00 | 1.00 | 3 | 0 |
+
+These fixtures are short on purpose, so a screenshot can show the whole IR. The same compiler is meant for larger RAG dumps, where dropping boilerplate dominates the token cut. Dollar estimates in the UI use an illustrative $3 / 1M frontier input price and include the cheap-layer pass.
+
+## Quickstart
+
+```bash
+npm install
+npm run check:no-cjk
+npm test
+npm run build
+npm run dev
+```
+
+Open [http://localhost:43123](http://localhost:43123). No keys required.
+
+```ts
+import { runSieve } from "./src/protocol/run";
+import { earningsScenario } from "./src/scenarios/earnings";
+
+const result = runSieve(earningsScenario);
+console.log(result.ir);
+console.log(result.metrics.compressionVsRaw);
+```
+
+### `/api/sieve`
+
+Demo mode, no secrets:
+
+```bash
+curl -s http://localhost:43123/api/sieve \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"demo","query":"What was Acme Robotics Q3 2026 revenue and EPS, and did they issue Q4 guidance?","qid":"acme.q3.rev","asOf":"2026-10-31","sources":[]}'
+```
+
+The demo UI posts the scenario sources. Every response includes a `selfCheck` audit trace. In the sandbox you can inject prose, a dangling `$n` ref, or a prune/fact collision, then run Auto-repair to watch the deterministic pass restore valid SieveIR.
+
+BYOK mode accepts an OpenAI-compatible cheap model and frontier model. If the cheap model leaks prose or emits invalid IR, `/api/sieve` feeds the self-check diagnostics back for up to 3 attempts. Keys stay in the browser session and are proxied only to an allowlisted host (`api.openai.com`, `api.groq.com`, `openrouter.ai`, and a few others). The server stores no keys.
+
+## Demo scenarios
+
+- **Earnings conflict** — 10-Q vs Reuters vs a stale blog vs a viral $5B post.
+- **SDK debug** — `connect()` fails on Node 22; a 2024 forum post still recommends `legacyHandshake`.
+- **Noisy RAG** — current ACH policy vs a 2023 handbook, a cancelled unlimited plan, and a fake $100k chunk.
+- **Climate figures** — assessment and annual notes vs a 1.5 °C headline, a 2014 textbook, and a 2 °C blog.
+
+Fixtures are labeled demo data. They are not live filings or official climate statements.
+
+## License
+
+MIT. See `LICENSE`.
