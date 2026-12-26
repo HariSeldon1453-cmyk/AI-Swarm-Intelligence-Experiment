@@ -1,0 +1,30 @@
+{
+  "name": "sieveir",
+  "version": "0.1.0",
+  "description": "Cheap-AI API layer that compiles noisy retrieval into a zero-prose semi-language for frontier models.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 43123",
+    "build": "next build",
+    "start": "next start --port 43123",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:no-cjk": "node scripts/check-no-cjk.mjs",
+    "typecheck": "tsc --noEmit",
+    "bench": "vitest run tests/pipeline.test.ts --reporter=verbose"
+  },
+  "dependencies": {
+    "gpt-tokenizer": "^2.9.0",
+    "next": "^15.5.9",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.2",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
