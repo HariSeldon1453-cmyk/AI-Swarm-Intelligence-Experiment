@@ -107,6 +107,7 @@ function withIr(base: SieveResult, ir: string, selfCheck: SieveResult["selfCheck
     document,
     gold: undefined,
     zeroProseScore: validation.zeroProseScore,
+    selfCheck,
   });
   return {
     ...base,

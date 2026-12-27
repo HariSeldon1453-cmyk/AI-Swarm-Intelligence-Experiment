@@ -210,8 +210,9 @@ export function DemoApp() {
       document: validation.document,
       gold: scenario.input.gold,
       zeroProseScore: validation.zeroProseScore,
+      selfCheck: shownCheck,
     });
-  }, [irDraft, live, scenario, validation]);
+  }, [irDraft, live, scenario, validation, shownCheck]);
 
   function play() {
     setPlaying(true);
