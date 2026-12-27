@@ -6,6 +6,7 @@ import {
   FACT_REQUIRED,
   GAP_REQUIRED,
   HEADER_REQUIRED,
+  INTERN_KINDS,
   INTERN_REQUIRED,
   KEY_RE,
   NUMBER_RE,
@@ -13,7 +14,6 @@ import {
   PRUNE_REQUIRED,
   REF_RE,
   RELS,
-  SOURCE_KINDS,
   isValue,
   parseRef,
 } from "./grammar";
@@ -153,9 +153,8 @@ function parseIntern(line: string, lineNo: number, issues: ParseIssue[]): Intern
     return null;
   }
   const t = pairs.t as SourceKind | "entity" | "query";
-  if (![...SOURCE_KINDS, "entity", "query"].includes(t)) {
+  if (!INTERN_KINDS.includes(t)) {
     issues.push(issue(lineNo, "E_KIND", `unknown intern type '${pairs.t}'`));
-    return null;
   }
   if (pairs.d && !DATE_RE.test(pairs.d)) {
     issues.push(issue(lineNo, "E_DATE", "d must be YYYY-MM-DD"));
@@ -466,6 +465,11 @@ export function parseSieve(text: string): ParseResult {
     issues.push(
       issue(header.line, "E_NREC", `nrec=${header.nrec} does not match record count`, "warn"),
     );
+  }
+
+  const sourceCount = interns.filter((x) => x.t !== "entity" && x.t !== "query").length;
+  if (sourceCount === 0 && records.length === 0) {
+    issues.push(issue(header.line, "E_EMPTY", "document has no interned sources or records"));
   }
 
   const errors = issues.filter((x) => x.severity === "error");
