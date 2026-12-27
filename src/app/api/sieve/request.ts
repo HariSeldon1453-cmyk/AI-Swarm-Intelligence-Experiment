@@ -1,26 +1,14 @@
+import { SOURCE_KINDS } from "@/protocol/grammar";
 import type { SourceInput, SourceKind } from "@/protocol/types";
 import { isIP } from "node:net";
 
 export const MAX_REQUEST_BYTES = 64_000;
 const SHARED_RATE_LIMIT_KEY = "shared-untrusted-proxy";
 
-const SOURCE_KINDS = new Set<string>([
-  "filing",
-  "transcript",
-  "docs",
-  "changelog",
-  "news",
-  "issue",
-  "forum",
-  "blog",
-  "social",
-  "handbook",
-  "rag",
-  "other",
-]);
+const SOURCE_KIND_SET = new Set<string>(SOURCE_KINDS);
 
 function isSourceKind(value: string): value is SourceKind {
-  return SOURCE_KINDS.has(value);
+  return SOURCE_KIND_SET.has(value);
 }
 
 export function clientIp(req: Request, trustedProxyHops = process.env.SIEVE_TRUSTED_PROXY_HOPS): string {
