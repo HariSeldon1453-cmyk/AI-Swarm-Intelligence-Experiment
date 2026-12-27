@@ -1,20 +1,29 @@
 # SieveIR
 
-A cheap-AI API layer that offloads search, contradiction detection, and error pruning from frontier models.
+**A feedback loop for retrieved context.** SieveIR is an inspectable retrieval compiler: it turns noisy multi-source context into a compact, zero-prose intermediate representation, checks that representation, and gives a frontier model a typed signal to synthesize from.
 
-The cheap model never writes prose. It emits **SieveIR**, a zero-prose semi-language built to maximize signal per token: interned sources, typed facts, explicit contradictions, pruned errors, uncertainty bounds, edges, and knowledge gaps.
+The cheap layer may extract, compare, and prune. It does not write prose. SieveIR records interned sources, typed facts, explicit contradictions, pruned errors, uncertainty bounds, relations, and open gaps. A bounded self-check loop makes format and consistency failures observable and can repair supported issues.
 
 MIT licensed. The interactive demo boots with no API keys.
 
+**Start here:** [Run the demo](#quickstart) · [Research overview](src/app/research/page.tsx) · [Specification](SPEC.md) · [Paper-style explainer](docs/cybernetic-brief.md) · [Release draft](docs/releases/v0.1.0.md)
+
 ## Thesis
 
-Frontier context is expensive. Raw RAG dumps spend it on titles, URLs, and repeated sentences. Prose summaries spend it on function words and still leave contradictions unmarked.
+Frontier context is a constrained communication channel. Raw RAG dumps spend tokens on titles, URLs, boilerplate, and repeated sentences. Prose summaries spend tokens on natural-language scaffolding and can leave conflicts implicit.
 
-SieveIR is the narrow channel between those two models:
+SieveIR makes the transformation inspectable:
 
-1. Retrieve noisy multi-source context.
-2. Compile it to SieveIR. Zero English sentences.
-3. Let the frontier model synthesize from the IR alone.
+1. **Observe:** receive a query and noisy, multi-source context.
+2. **Encode:** compile the context to typed SieveIR records, without English sentences on the wire.
+3. **Check:** validate prose leakage, references, counts, and consistency; report issues and bounded repairs.
+4. **Use:** synthesize downstream from the checked representation.
+
+### Cybernetic reading
+
+SieveIR can be understood as a small feedback system, not as an autonomous agent: context enters a constrained channel, the compiler transforms it, validators expose deviations, and repair feeds those diagnostics back into another bounded attempt. This framing foregrounds observability and error correction; it does not claim that the current prototype learns from deployment or adapts its control policy.
+
+The [research overview](src/app/research/page.tsx) explains the system roles and evidence. The [paper-style brief](docs/cybernetic-brief.md) describes the model and its limits.
 
 ## Architecture
 
@@ -22,20 +31,19 @@ SieveIR is the narrow channel between those two models:
   query + sources
         |
         v
- +--------------+     zero-prose IR      +------------------+
- | cheap layer  | --------------------> | frontier model   |
- | extract      |   $1 $2 ! ^ - ? > /   | decode + answer  |
- | contradict   |                       +------------------+
- | prune        |
- +--------------+
-        ^
-        |
-  validator rejects prose leakage
+ +------------------+    zero-prose IR     +------------------+
+ | compile & check  | -------------------> | frontier model   |
+ | extract / prune  |  $1 $2 ! ^ - ? > /  | synthesize       |
+ | validate / repair| <--- diagnostics --- |                  |
+ +------------------+                      +------------------+
 ```
 
 - `src/protocol/` - parser, validator, compiler, self-check, repair loop, metrics
 - `src/scenarios/` - four zero-key fixtures
 - `src/app/` - interactive demo and `/api/sieve`
+- `src/app/research/` - project overview for researchers
+- `docs/cybernetic-brief.md` - cybernetic framing, evidence, and limitations
+- `docs/releases/v0.1.0.md` - unpublished release-copy draft
 - `SPEC.md` - grammar and information-theoretic rationale
 - `.github/workflows/ci.yml` - install, CJK scan, tests, and production build
 
@@ -64,7 +72,7 @@ Numbers below come from `npm test` fixtures, counted with cl100k (`gpt-tokenizer
 | Noisy RAG | 700 | 572 | 426 | 1.64× | 1.34× | 1.00 | 1.00 | 5 | 0 |
 | Climate figures | 703 | 575 | 430 | 1.63× | 1.34× | 1.00 | 1.00 | 3 | 0 |
 
-These fixtures are short on purpose, so a screenshot can show the whole IR. The same compiler is meant for larger RAG dumps, where dropping boilerplate dominates the token cut. Dollar estimates in the UI use an illustrative $3 / 1M frontier input price and include the cheap-layer pass.
+These fixtures are short on purpose, so a screenshot can show the whole IR. The figures describe these four deterministic fixtures only; they do not establish general performance on live or production retrieval. The larger-RAG motivation is a hypothesis to evaluate on representative workloads, not a result reported here. Dollar estimates in the UI use an illustrative $3 / 1M frontier input price and include the cheap-layer pass; on these short fixtures the cheap-layer pass can outweigh the savings.
 
 ## Quickstart
 
