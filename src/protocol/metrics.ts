@@ -5,7 +5,7 @@ import {
   estimateLatencyMs,
   frontierCostUsd,
 } from "./tokenizer";
-import type { GoldLabels, Metrics, SieveDocument } from "./types";
+import type { GoldLabels, Metrics, SelfCheckReport, SieveDocument } from "./types";
 
 function variants(val: string): string[] {
   const out = new Set<string>([val, val.replace(/,/g, "")]);
@@ -46,8 +46,23 @@ function containsVal(hay: string, val: string): boolean {
   return variants(val).some((v) => hay.includes(v) || flat.includes(v.replace(/,/g, "")));
 }
 
+function unlabeled(gold?: GoldLabels): gold is undefined {
+  return gold === undefined;
+}
+
+function collapsedOutput(
+  document: SieveDocument | null,
+  selfCheck?: Pick<SelfCheckReport, "passed">,
+): boolean {
+  if (document === null) return true;
+  if (document.records.length === 0) return true;
+  if (selfCheck?.passed === false) return true;
+  return false;
+}
+
 function signalOf(text: string, gold?: GoldLabels): number {
-  if (!gold || gold.facts.length === 0) return 1;
+  if (unlabeled(gold)) return 0;
+  if (gold.facts.length === 0) return 1;
   let hit = 0;
   for (const f of gold.facts) {
     if (containsVal(text, f.val) || containsVal(text, f.attr)) {
@@ -59,7 +74,8 @@ function signalOf(text: string, gold?: GoldLabels): number {
 }
 
 function contraRecall(doc: SieveDocument | null, gold?: GoldLabels, text?: string): number {
-  if (!gold || gold.contradictions.length === 0) return 1;
+  if (unlabeled(gold)) return 0;
+  if (gold.contradictions.length === 0) return 1;
   let hit = 0;
   for (const g of gold.contradictions) {
     if (doc) {
@@ -84,6 +100,7 @@ export function computeMetrics(args: {
   document: SieveDocument | null;
   gold?: GoldLabels;
   zeroProseScore: number;
+  selfCheck?: Pick<SelfCheckReport, "passed">;
 }): Metrics {
   const rawTokens = countTokens(args.raw);
   const proseTokens = countTokens(args.prose);
@@ -101,14 +118,18 @@ export function computeMetrics(args: {
     ? args.document.records.filter((r) => r.type === "prune").length
     : 0;
 
+  const collapsed = collapsedOutput(args.document, args.selfCheck);
+  const measured = !unlabeled(args.gold) && !collapsed;
   const signalRaw = signalOf(args.raw, args.gold);
   const signalProse = signalOf(args.prose, args.gold);
-  const signalSieve = Math.max(
-    signalOf(args.ir, args.gold),
-    args.gold ? contraRecall(args.document, args.gold) * 0.15 + signalOf(args.ir, args.gold) * 0.85 : 1,
-  );
-  const signalRetention = args.gold ? Math.min(1, signalSieve) : 1;
-  const contradictionRecall = contraRecall(args.document, args.gold);
+  const signalSieve = measured
+    ? Math.max(
+        signalOf(args.ir, args.gold),
+        contraRecall(args.document, args.gold) * 0.15 + signalOf(args.ir, args.gold) * 0.85,
+      )
+    : 0;
+  const signalRetention = measured ? Math.min(1, signalSieve) : 0;
+  const contradictionRecall = collapsed ? 0 : contraRecall(args.document, args.gold);
 
   const frontierCostRawUsd = frontierCostUsd(rawTokens);
   const frontierCostSieveUsd = frontierCostUsd(sieveTokens);
@@ -120,9 +141,9 @@ export function computeMetrics(args: {
   const latencyRawMs = estimateLatencyMs(rawTokens, 180);
   const latencySieveMs = estimateLatencyMs(sieveTokens, 90) + estimateLatencyMs(rawTokens, 40);
 
-  const compressionVsRaw = sieveTokens === 0 ? 0 : rawTokens / sieveTokens;
-  const compressionVsProse = sieveTokens === 0 ? 0 : proseTokens / sieveTokens;
-  const signalPerToken = sieveTokens === 0 ? 0 : signalRetention / sieveTokens;
+  const compressionVsRaw = collapsed || sieveTokens === 0 ? 0 : rawTokens / sieveTokens;
+  const compressionVsProse = collapsed || sieveTokens === 0 ? 0 : proseTokens / sieveTokens;
+  const signalPerToken = collapsed || sieveTokens === 0 ? 0 : signalRetention / sieveTokens;
 
   return {
     rawTokens,

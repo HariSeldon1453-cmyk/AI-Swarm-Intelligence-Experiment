@@ -8,7 +8,7 @@ Grammar:
 H v=1 q=<atom> nsrc=<int> nrec=<int> asof=<YYYY-MM-DD>
 $n k=<atom> t=<${INTERN_KIND_LIST}> d=<YYYY-MM-DD> host=<atom> path=<atom>
 ! $n attr=<atom> val=<atom> c=<0-1> [u=<atom>]
-^ attr=<atom> a=$n:val b=$m:val [d=<delta>] pref=$n why=<atom> c=<0-1>
+^ attr=<atom> a=$n:<atom> b=$m:<atom> [d=<delta>] pref=$n why=<atom> c=<0-1>
 - $n attr=<atom> [val=<atom>] why=<stale|dup|near_dup|outlier|low_trust|superseded|uncorroborated> [age=<atom>] [of=$n]
 ? attr=<atom> lo=<atom> hi=<atom> p=<0-1> [u=<atom>]
 > $n <supports|contradicts|supersedes|cites|duplicates|near_dup> $m [attr=<atom>]
