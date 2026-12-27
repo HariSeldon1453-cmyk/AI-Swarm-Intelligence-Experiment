@@ -35,6 +35,12 @@ export const SOURCE_KINDS: SourceKind[] = [
   "other",
 ];
 
+export const INTERN_KINDS: Array<SourceKind | "entity" | "query"> = [
+  ...SOURCE_KINDS,
+  "entity",
+  "query",
+];
+
 export const KEY_RE = /^[a-z][a-z0-9_]*$/;
 export const REF_RE = /^\$[1-9][0-9]*$/;
 export const NAT_RE = /^[1-9][0-9]*$/;

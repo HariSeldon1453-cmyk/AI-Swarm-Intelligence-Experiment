@@ -132,11 +132,26 @@ function densifyInterns(interns: InternEntry[]): {
   return { interns: densified, remap };
 }
 
+function internLineCount(text: string): number {
+  let n = 0;
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    const sig = trimmed.split(/\s+/)[0] ?? "";
+    if (REF_RE.test(sig) && trimmed.includes("=")) n += 1;
+  }
+  return n;
+}
+
 export function repairSieve(text: string): { ir: string; document: SieveDocument | null } {
   const cleaned = keepSieveLines(text);
   const parsed = parseSieve(cleaned);
   if (!parsed.document) {
     return { ir: cleaned, document: null };
+  }
+  // Keep intern rows the parser could not bind; rewriting would erase them and
+  // collapse referencing records into an empty nsrc=0 nrec=0 wire.
+  if (internLineCount(cleaned) > parsed.document.interns.length) {
+    return { ir: cleaned, document: parsed.document };
   }
 
   const { interns, remap } = densifyInterns(parsed.document.interns);
