@@ -309,6 +309,9 @@ curl -s http://localhost:43123/api/sieve \\
           </p>
         </div>
         <div className="top-actions">
+          <a className="btn ghost" href="/research">
+            Research overview
+          </a>
           <button className="btn" onClick={play} disabled={playing}>
             {playing ? "Running…" : "Play pipeline"}
           </button>
@@ -554,7 +557,10 @@ curl -s http://localhost:43123/api/sieve \\
 
       <footer className="foot">
         <span>MIT · SieveIR v1 · demo fixtures, not live filings</span>
-        <span>Hover an IR line to decode it. The wire format itself stays zero-prose.</span>
+        <span>
+          <a href="/research">Research overview</a> · Hover an IR line to decode it. The wire format
+          itself stays zero-prose.
+        </span>
       </footer>
 
       {byokOpen && (
