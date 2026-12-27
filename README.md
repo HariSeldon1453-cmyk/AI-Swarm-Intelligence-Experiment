@@ -101,6 +101,8 @@ The demo UI posts the scenario sources. Every response includes a `selfCheck` au
 
 BYOK mode accepts an OpenAI-compatible cheap model and frontier model. If the cheap model leaks prose or emits invalid IR, `/api/sieve` feeds the self-check diagnostics back for up to 3 attempts. Keys stay in the browser session and are proxied only to an allowlisted host (`api.openai.com`, `api.groq.com`, `openrouter.ai`, and a few others). The server stores no keys.
 
+The API enforces a 64 KB request-body limit while reading the body and validates source kinds, URLs, and dates. By default, forwarded client IP headers are untrusted and share one rate-limit bucket. When deployed behind a proxy that sanitizes `X-Forwarded-For`, set `SIEVE_TRUSTED_PROXY_HOPS` to the number of trusted proxy addresses appended to the right side of that header; configure `0` when the proxy appends only the client IP.
+
 ## Demo scenarios
 
 - **Earnings conflict** — 10-Q vs Reuters vs a stale blog vs a viral $5B post.
