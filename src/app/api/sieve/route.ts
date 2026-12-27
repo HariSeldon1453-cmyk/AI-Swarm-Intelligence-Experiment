@@ -14,6 +14,7 @@ import { parseSieve } from "@/protocol/parser";
 import { synthesizeFromIr } from "@/protocol/synthesize";
 import { runDeterministicSelfCheck, runModelSelfCheck, snapshotReport } from "@/protocol/loop";
 import type { QueryInput, SieveResult, SourceInput } from "@/protocol/types";
+import { clientIp, readJsonBody, sanitizeSources } from "./request";
 
 export const runtime = "nodejs";
 
@@ -40,10 +41,6 @@ function rateLimit(ip: string): boolean {
   if (cur.n >= 20) return false;
   cur.n += 1;
   return true;
-}
-
-function clientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 }
 
 function allowedBase(baseUrl: string): URL | null {
@@ -98,26 +95,6 @@ async function chatComplete(opts: {
   }
 }
 
-function sanitizeSources(raw: unknown): SourceInput[] | null {
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 8) return null;
-  const out: SourceInput[] = [];
-  for (const item of raw) {
-    if (!item || typeof item !== "object") return null;
-    const s = item as Record<string, unknown>;
-    if (typeof s.text !== "string" || s.text.length > 4000) return null;
-    if (typeof s.title !== "string" || typeof s.url !== "string" || typeof s.date !== "string") return null;
-    out.push({
-      id: typeof s.id === "string" ? s.id.slice(0, 40) : undefined,
-      kind: (typeof s.kind === "string" ? s.kind : "other") as SourceInput["kind"],
-      title: s.title.slice(0, 160),
-      url: s.url.slice(0, 240),
-      date: s.date.slice(0, 10),
-      text: s.text,
-    });
-  }
-  return out;
-}
-
 function withIr(base: SieveResult, ir: string, selfCheck: SieveResult["selfCheck"]): SieveResult {
   const text = ir.endsWith("\n") ? ir : `${ir}\n`;
   const validation = validateSieve(text);
@@ -160,17 +137,19 @@ export async function POST(req: Request) {
   if (!rateLimit(clientIp(req))) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
-  const len = Number(req.headers.get("content-length") || "0");
-  if (len > 64_000) {
-    return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
+  const parsedBody = await readJsonBody(req);
+  if ("error" in parsedBody) {
+    const status = parsedBody.error === "payload_too_large" ? 413 : 400;
+    return NextResponse.json({ error: parsedBody.error }, { status });
   }
-
-  let body: Record<string, unknown>;
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  if (
+    !parsedBody.body ||
+    typeof parsedBody.body !== "object" ||
+    Array.isArray(parsedBody.body)
+  ) {
+    return NextResponse.json({ error: "invalid_request_body" }, { status: 400 });
   }
+  const body = parsedBody.body as Record<string, unknown>;
 
   const query = typeof body.query === "string" ? body.query.slice(0, 500) : "";
   const sources = sanitizeSources(body.sources);
