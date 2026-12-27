@@ -20,6 +20,7 @@ export function runSieve(input: QueryInput): SieveResult {
     document,
     gold: input.gold,
     zeroProseScore: validation.zeroProseScore,
+    selfCheck: checked.report,
   });
   const synthesis = synthesizeFromIr(input.query, document);
   const asOf =
