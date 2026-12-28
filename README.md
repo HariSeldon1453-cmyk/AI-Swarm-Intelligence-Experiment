@@ -1,3 +1,7 @@
+![SieveIR Interactive Pipeline Overview](docs/sieveir-overview.png)
+
+![SieveIR Full Pipeline, Pareto Frontier, and Density & Cost](docs/sieveir-full.png)
+
 # SieveIR
 
 **A feedback loop for retrieved context.** SieveIR is an inspectable retrieval compiler: it turns noisy multi-source context into a compact, zero-prose intermediate representation, checks that representation, and gives a frontier model a typed signal to synthesize from.
