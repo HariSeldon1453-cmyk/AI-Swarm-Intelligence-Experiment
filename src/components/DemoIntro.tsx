@@ -57,8 +57,8 @@ export function DemoIntro() {
         <figure className="intro-figure">
           <img src={VIEWPORT_SRC} alt={VIEWPORT_ALT} width={2880} height={1800} />
           <figcaption>
-            Earnings conflict run in the zero-key sandbox. API settings and the BYOK button are
-            hidden in this capture.
+            Static capture of the Earnings conflict run in the zero-key sandbox. The controls in the
+            image are not live. API settings and the BYOK button are hidden in this capture.
           </figcaption>
         </figure>
       )}
