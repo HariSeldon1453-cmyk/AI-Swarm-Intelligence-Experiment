@@ -66,6 +66,114 @@ button { cursor: pointer; }
 
 .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+.intro {
+  margin: 18px 0 4px;
+  padding: 14px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.intro-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+.intro-kicker {
+  margin: 0 0 6px;
+  color: var(--lime);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.intro h2 {
+  margin: 0;
+  font-family: var(--font-serif), "Instrument Serif", serif;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+.intro-copy {
+  margin: 6px 0 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.intro-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.intro-figure {
+  margin: 14px 0 0;
+}
+.intro-figure img,
+.intro-modal-body img {
+  display: block;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0c100b;
+}
+.intro-figure img {
+  width: auto;
+  max-width: 100%;
+  max-height: min(52vh, 480px);
+  margin: 0 auto;
+  pointer-events: none;
+}
+.intro-modal-body img {
+  width: max(100%, 960px);
+  max-width: none;
+}
+.intro-figure figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.intro-modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.72);
+}
+.intro-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(1440px, 100%);
+  max-height: 100%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.intro-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.intro-modal-head h3 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.intro-modal-body {
+  overflow: auto;
+  padding: 14px;
+}
+
 .btn {
   border: 1px solid var(--line);
   background: var(--bg-2);
@@ -415,6 +523,9 @@ button { cursor: pointer; }
   .scenarios, .metrics, .pipeline, .lower { grid-template-columns: 1fr; }
   .wordmark { font-size: 34px; }
   .pane { min-height: 360px; }
+  .intro-head { flex-direction: column; align-items: stretch; }
+  .intro-modal-back { padding: 12px; }
+  .intro-figure img { max-height: min(42vh, 320px); }
 }
 
 .research-page {

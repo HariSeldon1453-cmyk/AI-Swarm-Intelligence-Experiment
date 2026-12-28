@@ -8,17 +8,6 @@ MIT licensed. The interactive demo boots with no API keys.
 
 **Start here:** [Run the demo](#quickstart) · [Research overview](src/app/research/page.tsx) · [Specification](SPEC.md) · [Paper-style explainer](docs/cybernetic-brief.md) · [Release draft](docs/releases/v0.1.0.md)
 
-![SieveIR demo running the Earnings conflict scenario in zero-key sandbox mode, with raw retrieval, zero-prose SieveIR and self-check, and frontier synthesis](docs/assets/sieveir-demo.png)
-
-*Zero-key demo run: raw retrieval -> zero-prose SieveIR with self-check -> frontier synthesis.*
-
-<details>
-<summary>Full-page demo view</summary>
-
-![Full-page SieveIR demo of the same zero-key Earnings conflict run, showing all three panes, the Pareto frontier chart, and the density and cost table](docs/assets/sieveir-demo-full.png)
-
-</details>
-
 ## Thesis
 
 Frontier context is a constrained communication channel. Raw RAG dumps spend tokens on titles, URLs, boilerplate, and repeated sentences. Prose summaries spend tokens on natural-language scaffolding and can leave conflicts implicit.

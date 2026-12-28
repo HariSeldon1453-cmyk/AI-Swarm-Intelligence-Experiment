@@ -8,6 +8,7 @@ import { runSieve } from "@/protocol/run";
 import { synthesizeFromIr } from "@/protocol/synthesize";
 import { validateSieve } from "@/protocol/validator";
 import type { SelfCheckReport, SieveResult } from "@/protocol/types";
+import { DemoIntro } from "@/components/DemoIntro";
 import { highlightLine, lineClass } from "@/lib/highlight";
 import { SCENARIOS, getScenario } from "@/scenarios";
 
@@ -321,6 +322,8 @@ curl -s http://localhost:43123/api/sieve \\
           </button>
         </div>
       </header>
+
+      <DemoIntro />
 
       <div className="scenarios">
         {SCENARIOS.map((s) => (
