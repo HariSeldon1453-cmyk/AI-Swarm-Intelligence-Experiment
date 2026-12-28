@@ -112,11 +112,21 @@ button { cursor: pointer; }
 .intro-figure img,
 .intro-modal-body img {
   display: block;
-  width: 100%;
   height: auto;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #0c100b;
+}
+.intro-figure img {
+  width: auto;
+  max-width: 100%;
+  max-height: min(52vh, 480px);
+  margin: 0 auto;
+  pointer-events: none;
+}
+.intro-modal-body img {
+  width: max(100%, 960px);
+  max-width: none;
 }
 .intro-figure figcaption {
   margin-top: 8px;
@@ -515,6 +525,7 @@ button { cursor: pointer; }
   .pane { min-height: 360px; }
   .intro-head { flex-direction: column; align-items: stretch; }
   .intro-modal-back { padding: 12px; }
+  .intro-figure img { max-height: min(42vh, 320px); }
 }
 
 .research-page {
