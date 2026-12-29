@@ -1,8 +1,8 @@
-# Contributing to Project Otomo Sorin
+# Contributing to SieveIR Sorin
 
 ## Public Read-Only Policy
 
-Project Otomo Sorin is **public and read-only by default**. Public visibility allows anyone to view the repository and does not grant permission to modify it. Use of the source code remains subject to the [MIT License](LICENSE).
+SieveIR Sorin is **public and read-only by default**. Public visibility allows anyone to view the repository and does not grant permission to modify it. Use of the source code remains subject to the [MIT License](LICENSE).
 
 The `main` branch is protected. Outside contributors cannot push directly to `main`, and force pushes and deletion of the branch are disabled. Pull requests targeting `main` require an approving review, and new commits dismiss stale approvals.
 
