@@ -2,7 +2,11 @@
 
 ![SieveIR Full Pipeline, Pareto Frontier, and Density & Cost](docs/sieveir-full.png)
 
-# SieveIR
+# Project Otomo Sorin
+
+**Project Otomo Sorin** (`project-otomo-sorin`, formerly `AI-Swarm-Intelligence-Experiment`) is a public modular AI integrator and multi-agent swarm orchestration project. SieveIR, described below, is its existing retrieval and context-compilation component.
+
+**Public read-only repository.** Public visibility does not grant write access. External or unfamiliar modifications must be submitted as a formal pull request application and require explicit maintainer approval. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **A feedback loop for retrieved context.** SieveIR is an inspectable retrieval compiler: it turns noisy multi-source context into a compact, zero-prose intermediate representation, checks that representation, and gives a frontier model a typed signal to synthesize from.
 
