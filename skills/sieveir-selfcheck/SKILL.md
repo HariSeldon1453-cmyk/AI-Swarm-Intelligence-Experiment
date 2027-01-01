@@ -30,7 +30,7 @@ Validate compiled SieveIR before synthesis. Inspect or repair an existing IR doc
 - HTTP: `POST /api/sieve` with `{ query, sources, mode: "demo" | "byok" }`.
   - `sources`: 1..8 items.
   - Body limit: 64 KB.
-  - Demo mode recompiles from `query` and `sources` unless `ir` is supplied. To check caller IR, send `ir` and `repair: true`.
+  - Demo mode recompiles from `query` and `sources` unless `ir` is supplied. To check caller IR, send `ir` and `repair: true`. Demo mode slices `ir` to 32,000 characters before inspect or repair. For a full document, use local `inspectSieve` or `runDeterministicSelfCheck`.
   - BYOK keys are request-scoped. The server stores no keys.
   - BYOK `baseUrl` must be HTTPS and the hostname must be on the allowlist.
 - Repo checks: `npm run check:no-cjk && npm run typecheck && npm test && npm run build`.
