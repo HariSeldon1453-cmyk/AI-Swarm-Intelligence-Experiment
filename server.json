@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hariseldon1453-cmyk/sieveir-sorin",
+  "title": "SieveIR",
+  "description": "Compile noisy retrieval into checked SieveIR records and synthesize from the verified signal.",
+  "version": "0.1.0",
+  "websiteUrl": "https://sieveir-sorin.pages.dev",
+  "repository": {
+    "url": "https://github.com/HariSeldon1453-cmyk/sieveir-sorin",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sieveir-sorin.pages.dev/mcp"
+    }
+  ]
+}
