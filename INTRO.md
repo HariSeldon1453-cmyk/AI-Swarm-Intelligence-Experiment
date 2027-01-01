@@ -107,6 +107,7 @@ Fixture token counts in [README.md](README.md) describe these four scenarios onl
 - [SPEC.md](SPEC.md): SieveIR v1 grammar, zero-prose rules, and self-check contract
 - [docs/cybernetic-brief.md](docs/cybernetic-brief.md): cybernetic framing, evidence, and limitations
 - [AGENTS.md](AGENTS.md): compact repository guide for coding agents
+- [Project Belisarius (Grok App)](https://grok-bot.directory/apps/project-belisarius)
 
 ## License
 

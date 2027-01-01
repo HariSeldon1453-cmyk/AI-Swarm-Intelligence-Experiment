@@ -14,7 +14,7 @@ The cheap layer may extract, compare, and prune. It does not write prose. SieveI
 
 MIT licensed. The interactive demo boots with no API keys.
 
-**Start here:** [Run the demo](#quickstart) · [Research overview](src/app/research/page.tsx) · [Specification](SPEC.md) · [Paper-style explainer](docs/cybernetic-brief.md) · [Release draft](docs/releases/v0.1.0.md)
+**Start here:** [Run the demo](#quickstart) · [Research overview](src/app/research/page.tsx) · [Specification](SPEC.md) · [Paper-style explainer](docs/cybernetic-brief.md) · [Release draft](docs/releases/v0.1.0.md) · [Project Belisarius (Grok App)](https://grok-bot.directory/apps/project-belisarius)
 
 ## Thesis
 
