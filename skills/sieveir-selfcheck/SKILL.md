@@ -5,7 +5,7 @@ description: "Validate SieveIR records across 4 checks (no prose, references, co
 
 # SieveIR self-check
 
-Validate compiled SieveIR before synthesis. Run the 4-axis self-check and a bounded repair loop (max 3 attempts).
+Validate compiled SieveIR before synthesis. Inspect or repair an existing IR document; do not recompile unless the task is to produce a new document from query and sources. Run the 4-axis self-check and a bounded repair loop (max 3 attempts).
 
 ## Four validation axes
 
@@ -18,16 +18,19 @@ Validate compiled SieveIR before synthesis. Run the 4-axis self-check and a boun
 
 `MAX_SELF_CHECK_ATTEMPTS = 3`.
 
-- Local / demo: `runSieve(input)` in `src/protocol/run.ts` compiles, then runs deterministic self-check with repair (zero API keys).
+- Existing IR: `inspectSieve(text)` in `src/protocol/selfcheck.ts` reports the 4 axes. `runDeterministicSelfCheck(text, { repair: true })` in `src/protocol/loop.ts` repairs in place (max 3 attempts).
 - Deterministic repair strips leaked prose, drops dangling refs, and resolves prune/fact collisions.
+- Compile path: `runSieve(input)` in `src/protocol/run.ts` compiles from query and sources, then runs deterministic self-check with repair (zero API keys). It does not accept an IR string.
 - BYOK: model self-check feeds diagnostics back to the cheap model, then optional deterministic repair. If checks still fail, `/api/sieve` falls back to demo IR.
 
 ## Local and API usage
 
+- Existing IR: `inspectSieve(text)` or `runDeterministicSelfCheck(text, { repair: true })`.
 - Local deterministic compile + self-check: `runSieve(input)` in `src/protocol/run.ts`.
 - HTTP: `POST /api/sieve` with `{ query, sources, mode: "demo" | "byok" }`.
   - `sources`: 1..8 items.
   - Body limit: 64 KB.
+  - Demo mode recompiles from `query` and `sources` unless `ir` is supplied. To check caller IR, send `ir` and `repair: true`.
   - BYOK keys are request-scoped. The server stores no keys.
   - BYOK `baseUrl` must be HTTPS and the hostname must be on the allowlist.
 - Repo checks: `npm run check:no-cjk && npm run typecheck && npm test && npm run build`.
