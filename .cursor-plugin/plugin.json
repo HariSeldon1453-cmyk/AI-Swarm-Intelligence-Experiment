@@ -1,0 +1,23 @@
+{
+  "name": "sieveir-sorin",
+  "displayName": "SieveIR Sorin",
+  "description": "Built for GPT, Claude, and Grok: a zero-prose semi-language compiler for multi-source retrieval. Use it to (1) have a cheap model compress noisy search results into typed records so frontier models spend fewer tokens, (2) surface explicit contradictions and prune stale/duplicate/low-trust claims before synthesis, and (3) enforce format and consistency via a 4-axis self-check and bounded repair loop.",
+  "version": "0.1.0",
+  "author": {
+    "name": "HariSeldon1453-cmyk"
+  },
+  "repository": "https://github.com/HariSeldon1453-cmyk/sieveir-sorin",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "sieveir",
+    "semi-language",
+    "compression",
+    "gpt",
+    "claude",
+    "grok",
+    "self-check",
+    "retrieval"
+  ],
+  "skills": "skills"
+}
